@@ -180,16 +180,11 @@ n8n의 AI 노드에서 무료 크레딧을 제공하는 **Google Vertex AI**를 
 
 ---
 
-## n8n 워크플로우 생성
+참고 영상: [https://www.youtube.com/watch?v=VlsgHC5xkPA](https://www.youtube.com/watch?v=VlsgHC5xkPA)
 
-기본 AI 채팅 에이전트 워크플로우 구성:
+이하 내용은 [해당 github repo](https://github.com/citizendev9c/yt-assets/tree/main/automation/n8n/first-ai-agent-25-05-03)의 내용을 일부 수정함
 
-1. **Chat Trigger** 노드 추가: `When chat message received`
-2. **AI Agent** 노드 추가: Add Node → AI → AI Agent
-3. AI Agent 노드의 **Model** 설정에서 앞서 등록한 Vertex AI Credential 연결
-
-> - 참고 영상: [https://www.youtube.com/watch?v=VlsgHC5xkPA](https://www.youtube.com/watch?v=VlsgHC5xkPA)
-> - 이하 내용은 [https://github.com/citizendev9c/yt-assets/tree/main/automation/n8n/first-ai-agent-25-05-03](해당 github repo)의 내용을 일부 수정함
+---
 
 ## n8n AI Agent 기본 설정
 
