@@ -188,8 +188,8 @@ n8n의 AI 노드에서 무료 크레딧을 제공하는 **Google Vertex AI**를 
 2. **AI Agent** 노드 추가: Add Node → AI → AI Agent
 3. AI Agent 노드의 **Model** 설정에서 앞서 등록한 Vertex AI Credential 연결
 
-> 참고 영상: [https://www.youtube.com/watch?v=VlsgHC5xkPA](https://www.youtube.com/watch?v=VlsgHC5xkPA)
-> 이하 내용은 [https://github.com/citizendev9c/yt-assets/tree/main/automation/n8n/first-ai-agent-25-05-03](해당 github repo)의 내용을 일부 수정함
+> - 참고 영상: [https://www.youtube.com/watch?v=VlsgHC5xkPA](https://www.youtube.com/watch?v=VlsgHC5xkPA)
+> - 이하 내용은 [https://github.com/citizendev9c/yt-assets/tree/main/automation/n8n/first-ai-agent-25-05-03](해당 github repo)의 내용을 일부 수정함
 
 ## n8n AI Agent 기본 설정
 
@@ -264,8 +264,8 @@ n8n에서 Google 서비스를 연동하기 위한 설정 방법:
 3. 캘린더 선택
 4. AI 버튼 선택
 5. Start, End에는 description 추가
-> Start: Start time of the event. MUST use ISO8601 format (e.g., 2026-04-21T12:00:00+09:00).
-> End: End time of the event. MUST use ISO8601 format (e.g., 2026-04-21T12:00:00+09:00).
+> - Start: Start time of the event. MUST use ISO8601 format (e.g., 2026-04-21T12:00:00+09:00).
+> - End: End time of the event. MUST use ISO8601 format (e.g., 2026-04-21T12:00:00+09:00).
 6. 이름을 "Create Event"로 지정
 
 일정 삭제 도구:
