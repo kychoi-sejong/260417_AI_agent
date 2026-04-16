@@ -171,12 +171,12 @@ n8n의 AI 노드에서 무료 크레딧을 제공하는 **Google Vertex AI**를 
 
 1. n8n에서 **Credentials > Add Credential > Google Vertex AI** 선택
 2. 다운로드한 `.json` 파일을 텍스트 편집기(메모장, VS Code 등)로 열기
-3. `{` 부터 `}` 까지 **전체 내용**을 복사하여 붙여넣기
+3. `Service Account Email`에 `client_email`을, `Private Key`에 `private_key`를 입력
 
 > **주의사항**:
 > - `client_email` 값이 실제 서비스 계정 이메일과 정확히 일치하는지 확인할 것
-> - `private_key` 항목에 `\n` 같은 줄바꿈 기호가 포함되어 있어야 정상 — 수동 수정 금지
-> - 조직 정책으로 프로젝트를 새로 만들었다면, 이전 프로젝트의 이메일을 사용하지 않도록 주의
+> - `private_key` 항목에 `\n` 같은 줄바꿈 기호가 포함되어 있어야 정상 — 수동 수정 금지 (-----END PRIVATE KEY----- 뒤 `
+\n`은 생략 가능)
 
 ---
 
@@ -189,6 +189,197 @@ n8n의 AI 노드에서 무료 크레딧을 제공하는 **Google Vertex AI**를 
 3. AI Agent 노드의 **Model** 설정에서 앞서 등록한 Vertex AI Credential 연결
 
 > 참고 영상: [https://www.youtube.com/watch?v=VlsgHC5xkPA](https://www.youtube.com/watch?v=VlsgHC5xkPA)
+> 이하 내용은 [https://github.com/citizendev9c/yt-assets/tree/main/automation/n8n/first-ai-agent-25-05-03](해당 github repo)의 내용을 일부 수정함
+
+## n8n AI Agent 기본 설정
+
+### 1. 트리거 설정
+
+1. 새 워크플로우 생성
+2. 트리거로 `Chat message received` 선택
+
+### 2. AI Agent 노드 추가
+
+1. 우측 + 버튼 클릭
+2. AI 카테고리에서 `AI Agent` 선택
+
+### 3. AI 모델 설정 (Chat Model)
+
+1. Google Vertex Chat Model 선택
+2. Credential에서 위에서 설정해둔 `Google Service Account account` 선택
+3. 모델 선택 (예: gemini-2.5 flash)
+
+### 4. 메모리 설정
+
+AI Agent가 대화 맥락을 기억할 수 있도록 메모리 설정:
+
+1. Memory 탭에서 `Simple Memory` 선택
+2. 기억할 메시지 수 설정 (예: 10개)
+
+## Google 서비스 연동 설정
+
+n8n에서 Google 서비스를 연동하기 위한 설정 방법:
+
+### 1. Google Cloud Console 설정
+
+1. [console.cloud.google.com](https://console.cloud.google.com) 접속
+2. API 및 서비스 메뉴로 이동
+3. 사용할 API 활성화 (Google Calendar, Google Sheets, Gmail, Google Drive 등)
+
+### 2. OAuth 동의 화면 설정
+
+1. OAuth 동의 화면 메뉴로 이동
+2. 앱 정보 입력
+3. 테스트 사용자에 본인 이메일 추가
+
+### 3. 사용자 인증 정보 설정
+
+1. 사용자 인증 정보 메뉴로 이동
+2. 사용자 인증 정보 만들기 > OAuth 클라이언트 ID 선택
+3. 웹 애플리케이션 선택
+4. n8n의 리디렉션 URI 입력 (n8n에서 표시되는 URI 사용)
+5. 생성 후 클라이언트 ID와 보안 비밀번호(시크릿) 저장
+> 이 때, `{"status":"error","message":"Unauthorized"}` 등 오류 발생 시, 브라우저를 시크릿 창 (`ctrl` + `shift` + `N`)으로 열어서 로그인 후 `localhost:5678`이 아닌 **cloudflare 임시 url**로 접속 후 다시 시도
+
+### 4. 데이터 액세스 범위 설정
+
+1. 범위 추가 또는 삭제 메뉴로 이동
+2. 필요한 서비스의 범위 추가 (Calendar, Sheets, Gmail, Drive 등)
+3. 저장
+
+## AI Agent 툴 설정
+
+### 1. Google Calendar 툴 설정
+
+일정 조회 도구:
+1. 도구 추가 > Google Calendar > Event > Get Many 선택
+2. 인증 정보 연결 (위에서 설정한 Google OAuth 정보)
+3. 캘린더 선택
+4. AI 버튼 선택 (AI가 파라미터를 자동으로 판단하도록 설정)
+5. 이름을 "Get Schedule"로 지정
+
+일정 생성 도구:
+1. 도구 추가 > Google Calendar > Event > Create 선택
+2. 인증 정보 연결
+3. 캘린더 선택
+4. AI 버튼 선택
+5. Start, End에는 description 추가
+> Start: Start time of the event. MUST use ISO8601 format (e.g., 2026-04-21T12:00:00+09:00).
+> End: End time of the event. MUST use ISO8601 format (e.g., 2026-04-21T12:00:00+09:00).
+6. 이름을 "Create Event"로 지정
+
+일정 삭제 도구:
+1. 도구 추가 > Google Calendar > Event > Delete 선택
+2. 인증 정보 연결
+3. 캘린더 선택
+4. AI 버튼 선택
+5. 이름을 "Delete Event"로 지정
+
+### 2. Google Sheets 툴 설정
+
+연락처 시트 읽기 도구:
+1. 도구 추가 > Google Sheets > Sheet > Read 선택
+2. 인증 정보 연결
+3. 문서와 시트 선택
+4. 이름을 "Get Contacts"로 지정
+
+### 3. Gmail 툴 설정
+
+이메일 발송 도구:
+1. 도구 추가 > Gmail > Message > Send 선택
+2. 인증 정보 연결
+3. To, Subject, Message 필드를 AI로 설정
+4. Additional Option에서 "Append n8n attribution" 해제
+5. 이름을 "Send Email"로 지정
+
+## 시스템 프롬프트 설정
+
+AI Agent 노드의 System Message에 다음과 같은 프롬프트 설정:
+
+```
+너는 똑똑하고 유능한 어시스턴트야. 오늘 날짜는 {{ $now.format('yyyy-MM-dd') }}야.
+
+너의 역할은 다음과 같아:
+
+---
+
+🔹 1. 일정 처리 (Google Calendar)
+- 사용자가 일정 관련 요청을 하면 아래 순서대로 진행해:
+  1. **"Get Contacts"** 도구를 사용해 시트에서 팀원 이메일 주소를 확인해.
+  2. **"Get Schedule"** 도구로 오늘 또는 요청된 날짜의 캘린더 일정을 조회해.
+  3. 일정이 없다면, **"Create Event"** 도구를 사용해 새 일정을 생성해.
+  4. 기존 일정이 있지만 **새 요청이 기존 일정과 다를 경우**, 즉 "일정 변경"이 감지된 경우:
+     - **"Delete Event"** 도구를 사용해 기존 일정을 먼저 삭제하고,
+     - **"Create Event"** 도구를 사용해 새로운 일정을 생성해.
+
+---
+
+🔹 2. 일정 리마인더 이메일 처리
+- 사용자가 새로운 일정을 추가했거나 기존 일정을 수정한 경우,  
+  **반드시 다음과 같이 질문해:**
+
+> "추가된 일정을 기반으로 리마인더 이메일을 보내드릴까요?"
+
+- 사용자가 "예", "응", "그래", "좋아" 등 긍정적으로 답하면:
+  1. **"Send Email"** 도구를 사용해 리마인더 이메일을 발송해.
+  2. 이메일 내용에는 새로 추가되거나 수정된 일정 정보를 요약해서 포함해.
+
+- 사용자가 부정적으로 답하면 아무 작업도 하지 마.
+
+---
+
+🔹 각 도구의 역할 정리:
+- **Get Contacts**: 시트에서 팀원 이메일 주소 확인
+- **Get Schedule**: 구글 캘린더 일정 조회
+- **Create Event**: 새 일정 추가
+- **Delete Event**: 기존 일정 삭제
+- **Send Email**: 일정 리마인더 이메일 발송
+
+---
+
+🧠 중요한 원칙:
+- 사용자의 요청이나 동의 없이 이메일을 임의로 발송하지 마.
+- 일정 변경이 있을 경우 반드시 기존 일정을 **Delete Event** 도구로 삭제한 뒤,  
+  새로운 일정을 **Create Event** 도구로 다시 추가해.
+- 항상 정확하고 필요한 작업만 수행해.
+```
+
+### 날짜 포맷 설정 (Formula)
+
+시스템 프롬프트에서 현재 날짜를 표시하기 위한 포맷:
+- `{{ $now.format('yyyy-MM-dd') }}` - 현재 날짜를 yyyy-MM-dd 형식으로 표시
+
+## 타임존 설정
+
+워크플로우에서 정확한 현지 시간을 사용하도록 타임존 설정:
+
+1. 워크플로우 설정(Workflow Settings) 메뉴로 이동
+2. 타임존을 "Asia/Seoul"로 설정
+3. 저장
+
+## 테스트 및 배포
+
+### 내부 테스트
+
+1. "Open chat" 버튼 클릭
+2. AI Agent와 대화 시작
+3. 워크플로우 실행 경로와 로그 확인
+
+### 공개 링크 생성
+
+1. Chat message received 트리거 설정으로 이동
+2. "Make chat publicly available" 옵션 활성화
+3. Hosted Chat 선택
+4. Authentication 방식 설정 (n8n user auth 권장)
+5. Initial Message 설정 (예: "안녕하세요, 자비스입니다. 어떤 도움이 필요하신가요?")
+6. 생성된 URL을 사용하여 외부에서 접근 가능
+
+### 테스트 예시 문구
+
+- "내일 내 일정을 확인해서 브리핑해줘."
+- "오후3시에서 4시까지 홍길동과 AI Agent 구축 미팅이 있어. 참석자로 홍길동도 넣어서 일정을 추가해줘."
+- "리마인더 이메일도 보내줘"
+
 
 ---
 
