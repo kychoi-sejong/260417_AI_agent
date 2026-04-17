@@ -1,5 +1,7 @@
 # 노코드 AI 에이전트 개발 실습 — 환경 설정 가이드
 
+(26.04.17. 23:43 update)
+
 > **강의**: 국가데이터처 실무자를 위한 AI 101 — 4/17(금) 실습
 > **참고 채널**: [citizendev9c 유튜브](https://www.youtube.com/@citizendev9c)
 
@@ -70,13 +72,26 @@ cloudflared tunnel --url http://localhost:5678
 
 생성된 URL을 n8n의 Webhook URL로 등록 필요. 추가로 아래 두 환경 변수도 함께 설정.
 
+**macOS / Linux**
 ```bash
 export WEBHOOK_URL="https://xxxx-xxxx.trycloudflare.com"
 export N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS="false"
 export GENERIC_TIMEZONE="Asia/Seoul"
 ```
 
-> **불편한 점**: cloudflared를 재실행할 때마다 URL이 바뀌므로 환경 변수를 매번 수동으로 수정해야 함. 이를 자동화하는 스크립트를 아래에서 제공.
+**Windows**
+
+제어판 → 시스템 → 고급 시스템 설정 → 환경 변수 → 시스템 변수에서 **새로 만들기**로 아래 세 항목 추가:
+
+| 변수 이름 | 변수 값 |
+|-----------|---------|
+| `WEBHOOK_URL` | `https://xxxx-xxxx.trycloudflare.com` |
+| `N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS` | `false` |
+| `GENERIC_TIMEZONE` | `Asia/Seoul` |
+
+---
+
+> 💡 **보너스**: 아래 스크립트는 cloudflared를 재실행할 때마다 URL이 바뀌므로 환경 변수를 매번 수동으로 수정해야 하는 불편함을 해소하기 위해 환경 변수에 자동으로 반영해주는 방법입니다. 강의에서 시간이 부족해 다루지 못했으나, 궁금한 점이 있으시면 메일로 문의해 주세요. (kychoi@sejong.ac.kr)
 
 ---
 
@@ -175,8 +190,7 @@ n8n의 AI 노드에서 무료 크레딧을 제공하는 **Google Vertex AI**를 
 
 > **주의사항**:
 > - `client_email` 값이 실제 서비스 계정 이메일과 정확히 일치하는지 확인할 것
-> - `private_key` 항목에 `\n` 같은 줄바꿈 기호가 포함되어 있어야 정상 — 수동 수정 금지 (-----END PRIVATE KEY----- 뒤 `
-\n`은 생략 가능)
+> - `private_key` 항목에 `\n` 같은 줄바꿈 기호가 포함되어 있어야 정상 — 수동 수정 금지 (-----END PRIVATE KEY----- 뒤 `\n`은 생략 가능)
 
 ---
 
@@ -203,6 +217,8 @@ n8n의 AI 노드에서 무료 크레딧을 제공하는 **Google Vertex AI**를 
 1. Google Vertex Chat Model 선택
 2. Credential에서 위에서 설정해둔 `Google Service Account account` 선택
 3. 모델 선택 (예: gemini-2.5 flash)
+4. Google Cloud Console에서 **Vertex AI API** 활성화
+   - [console.cloud.google.com](https://console.cloud.google.com) → API 및 서비스 → 라이브러리 → "Vertex AI API" 검색 후 **사용 설정**
 
 ### 4. 메모리 설정
 
@@ -237,7 +253,7 @@ n8n에서 Google 서비스를 연동하기 위한 설정 방법:
 > 이 때, `{"status":"error","message":"Unauthorized"}` 등 오류 발생 시, 브라우저를 시크릿 창 (`ctrl` + `shift` + `N`)으로 열어서 로그인 후 `localhost:5678`이 아닌 **cloudflare 임시 url**로 접속 후 다시 시도
 
 ### 4. 데이터 액세스 범위 설정
-
+**‼️주의‼️**: 다음 단계인 각 tool별 인증 정보 연결 전 해당 단계를 실행해줘야 합니다. 순서가 바뀌어 강의 시간에 시간이 소모되었으니 꼭 툴 설정 전 데이터 액세스 범위 먼저 설정해주세요.
 1. 범위 추가 또는 삭제 메뉴로 이동
 2. 필요한 서비스의 범위 추가 (Calendar, Sheets, Gmail, Drive 등)
 3. 저장
